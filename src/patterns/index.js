@@ -1,0 +1,21 @@
+import * as p0 from './bubble-sort.js';
+import * as p1 from './insertion-sort.js';
+import * as p2 from './merge-sort.js';
+import * as p3 from './two-pointers.js';
+import * as p4 from './sliding-window.js';
+import * as p5 from './prefix-sum.js';
+import * as p6 from './kadane.js';
+import * as p7 from './binary-search.js';
+import * as p8 from './fast-slow-pointers.js';
+import * as p9 from './hash-map.js';
+import * as p10 from './monotonic-stack.js';
+import * as p11 from './valid-parentheses.js';
+import * as p12 from './min-heap.js';
+import * as p13 from './merge-intervals.js';
+import * as p14 from './subsets-backtracking.js';
+import * as p15 from './bfs-graph.js';
+import * as p16 from './dfs-graph.js';
+import * as p17 from './dijkstra.js';
+import * as p18 from './fibonacci-dp.js';
+
+export const PATTERNS = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18];
