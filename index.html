@@ -2,36 +2,236 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>DSA Visualizer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Visualizer — Interactive Algorithm Explorer</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #1c110d; color: #f7f0e8; text-align: center; padding: 2rem; }
-    .bars { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 260px; margin: 2rem auto; max-width: 600px; }
-    .bar { width: 48px; background: #d6b77a; color: #30211e; font-weight: 700; border-radius: 8px 8px 0 0; transition: all 0.2s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
-    .bar.active { background: #e8c8cc; outline: 3px solid #551f36; }
-    button { background: #551f36; color: #f7f0e8; border: 1px solid #d6b77a; border-radius: 999px; padding: 0.6rem 1.2rem; margin: 0 0.3rem; cursor: pointer; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #1c110d; color: #f7f0e8; line-height: 1.5; min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #2a1814, #551f36);
+      border-bottom: 2px solid #d6b77a; padding: 1.8rem 1.25rem; text-align: center;
+    }
+    h1 { font-family: Georgia, serif; font-style: italic; margin: 0.25rem 0; font-size: clamp(1.8rem, 4vw, 2.7rem); color: #f7f0e8; }
+    header p { margin: 0; color: #e8c8cc; font-size: 0.94rem; }
+    main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; display: grid; gap: 1.25rem; }
+    .panel {
+      background: rgba(247, 240, 232, 0.05); border: 1px solid rgba(214, 183, 122, 0.45);
+      border-radius: 1.1rem; padding: 1.25rem;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+    button {
+      font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      background: #30211e; color: #f7f0e8; border: 1px solid rgba(214, 183, 122, 0.55);
+      border-radius: 999px; padding: 0.5rem 1.05rem; transition: all 0.15s ease;
+    }
+    button:hover { background: #4a2a2e; }
+    button.active, button.primary { background: #551f36; border-color: #d6b77a; color: #fff; }
+    button.gold { background: #d6b77a; color: #30211e; border-color: #d6b77a; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: center; margin-top: 0.9rem; }
+    input[type="text"], input[type="number"] {
+      background: #2b1d19; color: #f7f0e8; border: 1px solid #d6b77a88;
+      border-radius: 0.65rem; padding: 0.45rem 0.7rem; font: inherit; font-size: 0.88rem;
+    }
+    .status {
+      text-align: center; font-family: ui-monospace, monospace; font-size: 0.92rem;
+      color: #d6b77a; margin-bottom: 0.75rem; min-height: 1.5rem;
+    }
+    .stage {
+      min-height: 290px; display: flex; align-items: flex-end; justify-content: center;
+      gap: 10px; padding: 1.5rem 1rem 0.75rem; background: #140b09; border-radius: 0.9rem;
+      border: 1px solid rgba(214, 183, 122, 0.2);
+    }
+    .bar {
+      min-width: 42px; flex: 0 1 60px; background: #d6b77a; color: #30211e;
+      font-weight: 700; font-size: 0.9rem; border-radius: 10px 10px 2px 2px;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+      transition: height 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+    .bar.active { background: #e8c8cc; transform: translateY(-6px); outline: 3px solid #c58f9b; }
+    .bar.found { background: #5eb884; color: #0e281a; transform: translateY(-8px); }
+    .bar.dim { opacity: 0.35; }
+    .graph { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: center; align-self: center; }
+    .node {
+      width: 68px; height: 68px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.2rem; background: #30211e; border: 2px solid #d6b77a; color: #f7f0e8;
+      transition: all 0.2s ease;
+    }
+    .node.current { background: #d6b77a; color: #30211e; transform: scale(1.12); }
+    .node.visited { background: #551f36; border-color: #e8c8cc; }
+    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.84rem; color: #e8c8cc; margin-top: 0.75rem; }
+    .scrubber { width: 100%; margin-top: 0.75rem; accent-color: #d6b77a; }
+    .note { text-align: center; font-size: 0.8rem; color: #c58f9b; }
   </style>
 </head>
 <body>
-  <h1>DSA Visualizer — Bubble Sort Stepper</h1>
-  <p id="note">Ready</p>
-  <div class="bars" id="bars"></div>
-  <button id="prev">Prev</button>
-  <button id="next">Next</button>
-  <button id="reset">Reset</button>
+  <header>
+    <h1>DSA Visualizer</h1>
+    <p>Deterministic step-by-step visualization for Sorting, Searching &amp; Graph Traversal</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="tabs" role="tablist" aria-label="Algorithm selection">
+        <button type="button" data-algo="bubble" class="active">Bubble Sort</button>
+        <button type="button" data-algo="insertion">Insertion Sort</button>
+        <button type="button" data-algo="binary">Binary Search</button>
+        <button type="button" data-algo="bfs">BFS Graph</button>
+      </div>
+
+      <div class="controls" id="dataset-controls">
+        <label style="font-size:0.84rem; color:#e8c8cc;">
+          Array:
+          <input id="arr-input" type="text" value="42, 17, 65, 23, 8, 51, 31" style="width:230px;" />
+        </label>
+        <label id="target-wrap" style="font-size:0.84rem; color:#e8c8cc; display:none;">
+          Target:
+          <input id="target-input" type="number" value="42" style="width:76px;" />
+        </label>
+        <button type="button" id="apply-btn" class="gold">Apply</button>
+        <button type="button" id="rand-btn">Randomize</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="status" id="status">Ready</div>
+      <div class="stage" id="stage"></div>
+      <input type="range" id="scrubber" class="scrubber" min="0" max="0" value="0" aria-label="Step scrubber" />
+      <div class="controls">
+        <button type="button" id="prev-btn">Prev</button>
+        <button type="button" id="play-btn" class="primary">Play</button>
+        <button type="button" id="next-btn">Next</button>
+        <button type="button" id="reset-btn">Reset</button>
+        <label style="font-size:0.82rem; color:#e8c8cc;">
+          Speed:
+          <input id="speed" type="range" min="100" max="900" step="50" value="450" style="vertical-align:middle;" />
+        </label>
+      </div>
+      <div class="meta">
+        <span id="complexity">Time: O(n²) · Space: O(1)</span>
+        <span id="step-count">Step 1 / 1</span>
+      </div>
+    </section>
+    <p class="note">Built with immutable StepFrame arrays so step-back, scrubbing, and reset are instantaneous with zero async race conditions.</p>
+  </main>
+
   <script type="module">
-    import { bubbleSortSteps } from './src/algorithms.js';
-    const steps = bubbleSortSteps([42, 17, 65, 23, 8, 51, 31]);
-    let idx = 0;
-    const render = () => {
-      const s = steps[idx];
-      document.getElementById('note').textContent = `Step ${idx + 1}/${steps.length}: ${s.note}`;
-      const el = document.getElementById('bars');
-      el.innerHTML = s.array.map((v, i) => `<div class="bar ${s.active.includes(i) ? 'active' : ''}" style="height:${v * 3.4}px">${v}</div>`).join('');
+    import { bubbleSortSteps, insertionSortSteps, binarySearchSteps, bfsSteps } from './src/algorithms.js';
+
+    const COMPLEXITY = {
+      bubble: 'Time: O(n²) · Space: O(1) · Stable',
+      insertion: 'Time: O(n²) worst / O(n) best · Space: O(1) · Stable',
+      binary: 'Time: O(log n) · Space: O(1) · Sorted input',
+      bfs: 'Time: O(V + E) · Space: O(V) · Queue-based',
     };
-    document.getElementById('prev').onclick = () => { idx = Math.max(0, idx - 1); render(); };
-    document.getElementById('next').onclick = () => { idx = Math.min(steps.length - 1, idx + 1); render(); };
-    document.getElementById('reset').onclick = () => { idx = 0; render(); };
-    render();
+    const GRAPH = { A: ['B', 'C'], B: ['D', 'E'], C: ['F'], D: [], E: ['F'], F: [] };
+    const NODES = Object.keys(GRAPH);
+
+    let algo = 'bubble';
+    let steps = [];
+    let idx = 0;
+    let timer = null;
+    let baseArray = [42, 17, 65, 23, 8, 51, 31];
+
+    const stage = document.getElementById('stage');
+    const status = document.getElementById('status');
+    const scrubber = document.getElementById('scrubber');
+    const stepCount = document.getElementById('step-count');
+    const complexity = document.getElementById('complexity');
+    const playBtn = document.getElementById('play-btn');
+    const arrInput = document.getElementById('arr-input');
+    const targetWrap = document.getElementById('target-wrap');
+    const targetInput = document.getElementById('target-input');
+    const datasetControls = document.getElementById('dataset-controls');
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = 'Play';
+    }
+
+    function rebuild() {
+      stop();
+      idx = 0;
+      targetWrap.style.display = algo === 'binary' ? 'inline-block' : 'none';
+      datasetControls.style.display = algo === 'bfs' ? 'none' : 'flex';
+      complexity.textContent = COMPLEXITY[algo];
+      if (algo === 'bubble') steps = bubbleSortSteps(baseArray);
+      else if (algo === 'insertion') steps = insertionSortSteps(baseArray);
+      else if (algo === 'binary') {
+        const sorted = [...baseArray].sort((a, b) => a - b);
+        steps = binarySearchSteps(sorted, Number(targetInput.value)).map((s) => ({ ...s, array: sorted }));
+      } else {
+        steps = bfsSteps(GRAPH, 'A');
+      }
+      scrubber.max = String(Math.max(0, steps.length - 1));
+      render();
+    }
+
+    function render() {
+      const s = steps[idx];
+      scrubber.value = String(idx);
+      stepCount.textContent = `Step ${idx + 1} / ${steps.length}`;
+      if (algo === 'bfs') {
+        status.textContent = `Visiting: ${s.current} · Queue: [${s.queue.join(', ')}] · Order: [${s.order.join(' → ')}]`;
+        stage.innerHTML = `<div class="graph">${NODES.map((n) => {
+          const cls = n === s.current ? 'current' : s.order.includes(n) ? 'visited' : '';
+          return `<div class="node ${cls}">${n}</div>`;
+        }).join('')}</div>`;
+        return;
+      }
+      status.textContent = s.note || '';
+      const maxVal = Math.max(10, ...s.array);
+      stage.innerHTML = s.array.map((v, i) => {
+        const h = Math.max(32, Math.round((v / maxVal) * 235));
+        let cls = '';
+        if (algo === 'binary') {
+          if (s.found && i === s.mid) cls = 'found';
+          else if (i === s.mid) cls = 'active';
+          else if (i < s.lo || i > s.hi) cls = 'dim';
+        } else if (s.active?.includes(i)) cls = 'active';
+        return `<div class="bar ${cls}" style="height:${h}px">${v}</div>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-algo]').forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll('[data-algo]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        algo = b.dataset.algo;
+        rebuild();
+      };
+    });
+
+    document.getElementById('apply-btn').onclick = () => {
+      const parsed = arrInput.value.split(',').map((x) => Number(x.trim())).filter((n) => Number.isFinite(n) && n >= 0).slice(0, 14);
+      if (parsed.length >= 2) baseArray = parsed;
+      rebuild();
+    };
+    document.getElementById('rand-btn').onclick = () => {
+      baseArray = Array.from({ length: 8 }, () => Math.floor(Math.random() * 85) + 8);
+      arrInput.value = baseArray.join(', ');
+      if (algo === 'binary') targetInput.value = String(baseArray[Math.floor(Math.random() * baseArray.length)]);
+      rebuild();
+    };
+    document.getElementById('prev-btn').onclick = () => { stop(); idx = Math.max(0, idx - 1); render(); };
+    document.getElementById('next-btn').onclick = () => { stop(); idx = Math.min(steps.length - 1, idx + 1); render(); };
+    document.getElementById('reset-btn').onclick = () => { stop(); idx = 0; render(); };
+    scrubber.oninput = () => { stop(); idx = Number(scrubber.value); render(); };
+    playBtn.onclick = () => {
+      if (timer) { stop(); return; }
+      if (idx >= steps.length - 1) idx = 0;
+      playBtn.textContent = 'Pause';
+      const delay = 1000 - Number(document.getElementById('speed').value);
+      timer = setInterval(() => {
+        if (idx >= steps.length - 1) { stop(); return; }
+        idx += 1;
+        render();
+      }, Math.max(80, delay));
+    };
+
+    rebuild();
   </script>
 </body>
 </html>
