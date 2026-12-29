@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DSA Visualizer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1c110d; color: #f7f0e8; text-align: center; padding: 2rem; }
+    .bars { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 260px; margin: 2rem auto; max-width: 600px; }
+    .bar { width: 48px; background: #d6b77a; color: #30211e; font-weight: 700; border-radius: 8px 8px 0 0; transition: all 0.2s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+    .bar.active { background: #e8c8cc; outline: 3px solid #551f36; }
+    button { background: #551f36; color: #f7f0e8; border: 1px solid #d6b77a; border-radius: 999px; padding: 0.6rem 1.2rem; margin: 0 0.3rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>DSA Visualizer — Bubble Sort Stepper</h1>
+  <p id="note">Ready</p>
+  <div class="bars" id="bars"></div>
+  <button id="prev">Prev</button>
+  <button id="next">Next</button>
+  <button id="reset">Reset</button>
+  <script type="module">
+    import { bubbleSortSteps } from './src/algorithms.js';
+    const steps = bubbleSortSteps([42, 17, 65, 23, 8, 51, 31]);
+    let idx = 0;
+    const render = () => {
+      const s = steps[idx];
+      document.getElementById('note').textContent = `Step ${idx + 1}/${steps.length}: ${s.note}`;
+      const el = document.getElementById('bars');
+      el.innerHTML = s.array.map((v, i) => `<div class="bar ${s.active.includes(i) ? 'active' : ''}" style="height:${v * 3.4}px">${v}</div>`).join('');
+    };
+    document.getElementById('prev').onclick = () => { idx = Math.max(0, idx - 1); render(); };
+    document.getElementById('next').onclick = () => { idx = Math.min(steps.length - 1, idx + 1); render(); };
+    document.getElementById('reset').onclick = () => { idx = 0; render(); };
+    render();
+  </script>
+</body>
+</html>
