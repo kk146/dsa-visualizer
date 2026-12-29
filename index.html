@@ -68,6 +68,15 @@
     }
     .controls button.primary { background: #551f36; border-color: #d6b77a; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+    .game-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+    .gopt {
+      background: #2b1a16; color: #f7f0e8; border: 1.5px solid rgba(214, 183, 122, 0.5);
+      border-radius: 0.75rem; padding: 0.65rem 0.9rem; font: inherit; font-size: 0.86rem; cursor: pointer; text-align: left;
+    }
+    .gopt:hover { background: #3f2428; }
+    .gopt.right { background: #1e4d34; border-color: #62bd87; color: #eafff2; }
+    .gopt.wrong { background: #5a1f2d; border-color: #e8a0b0; color: #fff; }
+    .scorebar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
     h2 { font-family: Georgia, serif; color: #d6b77a; margin: 0 0 0.4rem; font-size: 1.1rem; }
     pre { margin: 0; background: #120907; color: #f7f0e8; padding: 0.8rem; border-radius: 0.7rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.45; }
     .counter { font: 600 0.78rem ui-monospace, monospace; color: #c58f9b; }
@@ -128,6 +137,22 @@
         <pre id="pseudo"></pre>
       </section>
     </div>
+
+    <section class="panel" id="game-panel">
+      <div class="scorebar">
+        <h2 style="margin:0;">Mini-Game Challenge</h2>
+        <div class="badges">
+          <span class="badge" id="game-score">Score: 0</span>
+          <span class="badge" id="game-streak">Streak: 0</span>
+        </div>
+      </div>
+      <p id="game-q" style="margin:0.65rem 0 0; font-size:0.96rem; color:#f7f0e8;"></p>
+      <div class="game-opts" id="game-opts"></div>
+      <div class="controls" style="justify-content:flex-start; margin-top:0.85rem;">
+        <span id="game-msg" class="counter" style="color:#e8c8cc;"></span>
+        <button type="button" id="game-next" class="primary" style="margin-left:auto;">Next Challenge</button>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -405,6 +430,7 @@
       scrubber.max = String(Math.max(0, steps.length - 1));
       renderNav(search.value);
       updateFrame();
+      renderGame();
     }
 
     function updateFrame() {
@@ -414,6 +440,89 @@
       status.textContent = s.note || '';
       render3DFrame(current, s);
     }
+
+    // Mini-Game Engine (works for all 19 patterns!)
+    let score = 0;
+    let streak = 0;
+    let round = 0;
+    const gameQ = document.getElementById('game-q');
+    const gameOpts = document.getElementById('game-opts');
+    const gameMsg = document.getElementById('game-msg');
+    const gameScore = document.getElementById('game-score');
+    const gameStreak = document.getElementById('game-streak');
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function buildQuestion() {
+      const p = current;
+      const mode = round % 3;
+      round += 1;
+      if (mode === 0 && steps.length >= 2) {
+        const pick = Math.min(steps.length - 2, Math.floor(Math.random() * (steps.length - 1)));
+        const correct = steps[pick + 1].note;
+        const pool = [...new Set(steps.map((s) => s.note).filter((n) => n !== correct))].slice(0, 3);
+        while (pool.length < 3) pool.push('Return immediately (no change)');
+        return {
+          q: `Next-Step Prediction (${p.meta.name}): Right after "${steps[pick].note}", what happens next?`,
+          options: shuffle([correct, ...pool]),
+          answer: correct,
+        };
+      }
+      if (mode === 1) {
+        const correct = p.meta.time;
+        const allTimes = [...new Set(PATTERNS.map((x) => x.meta.time).filter((t) => t !== correct))];
+        return {
+          q: `Big-O Sprint: What is the typical time complexity of ${p.meta.name}?`,
+          options: shuffle([correct, ...shuffle(allTimes).slice(0, 3)]),
+          answer: correct,
+        };
+      }
+      const correct = p.meta.name;
+      const others = shuffle(PATTERNS.filter((x) => x.meta.id !== p.meta.id).map((x) => x.meta.name)).slice(0, 3);
+      return {
+        q: `Pattern Match: "${p.meta.idea}" — which pattern is this?`,
+        options: shuffle([correct, ...others]),
+        answer: correct,
+      };
+    }
+
+    function renderGame() {
+      const item = buildQuestion();
+      gameQ.textContent = item.q;
+      gameMsg.textContent = 'Pick the best answer above!';
+      gameOpts.innerHTML = '';
+      let locked = false;
+      item.options.forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gopt';
+        b.textContent = opt;
+        b.onclick = () => {
+          if (locked) return;
+          locked = true;
+          const ok = opt === item.answer;
+          b.classList.add(ok ? 'right' : 'wrong');
+          if (ok) {
+            score += 10;
+            streak += 1;
+            gameMsg.textContent = 'Spot on! +10 pts';
+          } else {
+            streak = 0;
+            gameMsg.textContent = `Not quite — Answer: ${item.answer}`;
+            [...gameOpts.children].forEach((c) => {
+              if (c.textContent === item.answer) c.classList.add('right');
+            });
+          }
+          gameScore.textContent = `Score: ${score}`;
+          gameStreak.textContent = `Streak: ${streak}`;
+        };
+        gameOpts.appendChild(b);
+      });
+    }
+
+    document.getElementById('game-next').onclick = renderGame;
 
     search.oninput = () => renderNav(search.value);
     scrubber.oninput = () => { stop(); idx = Number(scrubber.value); updateFrame(); };
