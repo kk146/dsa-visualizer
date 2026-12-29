@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DSA Visualizer 3D — 19 Essential Interview Patterns</title>
+  <title>DSA Visualizer 3D — 19 Interview Patterns, Games &amp; Coach</title>
   <script type="importmap">
     {
       "imports": {
@@ -13,84 +13,164 @@
     }
   </script>
   <style>
+    :root {
+      --bg: #140c0a;
+      --side: #1f120f;
+      --panel: #1e1210;
+      --stage-bg: #120907;
+      --text: #f7f0e8;
+      --muted: #c58f9b;
+      --accent: #d6b77a;
+      --primary: #551f36;
+      --border: rgba(214, 183, 122, 0.4);
+      --hi: rgba(214, 183, 122, 0.2);
+    }
+    body[data-theme="neon"] {
+      --bg: #070b14;
+      --side: #0b1222;
+      --panel: #0e1629;
+      --stage-bg: #050811;
+      --text: #eef6ff;
+      --muted: #84d9ff;
+      --accent: #00e5ff;
+      --primary: #a21caf;
+      --border: rgba(0, 229, 255, 0.42);
+      --hi: rgba(0, 229, 255, 0.18);
+    }
+    body[data-theme="blueprint"] {
+      --bg: #0b2447;
+      --side: #112d55;
+      --panel: #133663;
+      --stage-bg: #081c36;
+      --text: #f0f6ff;
+      --muted: #a5d7e8;
+      --accent: #ffffff;
+      --primary: #19376d;
+      --border: rgba(255, 255, 255, 0.45);
+      --hi: rgba(165, 215, 232, 0.22);
+    }
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      background: #140c0a; color: #f7f0e8; min-height: 100vh;
-      display: grid; grid-template-columns: 280px 1fr;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: grid; grid-template-columns: 280px 1fr; transition: background 0.25s ease;
     }
     aside {
-      background: #1f120f; border-right: 1px solid rgba(214, 183, 122, 0.35);
-      padding: 1.15rem 0.9rem; height: 100vh; position: sticky; top: 0; overflow-y: auto;
+      background: var(--side); border-right: 1px solid var(--border);
+      padding: 1.1rem 0.9rem; height: 100vh; position: sticky; top: 0; overflow-y: auto;
     }
-    .brand { font-family: Georgia, serif; font-style: italic; font-size: 1.45rem; color: #d6b77a; margin: 0; }
-    .brand-sub { font-size: 0.76rem; color: #c58f9b; margin: 0.15rem 0 0.85rem; }
+    .brand { font-family: Georgia, serif; font-style: italic; font-size: 1.45rem; color: var(--accent); margin: 0; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); margin: 0.15rem 0 0.75rem; }
     #search {
-      width: 100%; background: #140c0a; color: #f7f0e8; border: 1px solid rgba(214, 183, 122, 0.45);
-      border-radius: 0.65rem; padding: 0.48rem 0.7rem; font: inherit; font-size: 0.84rem; margin-bottom: 0.8rem;
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 0.65rem; padding: 0.46rem 0.7rem; font: inherit; font-size: 0.84rem; margin-bottom: 0.75rem;
     }
+    .xp-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 0.75rem;
+      padding: 0.65rem; margin-bottom: 0.75rem; font-size: 0.78rem;
+    }
+    .xp-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 0.4rem; }
+    .xp-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
     .cat {
-      font: 700 0.66rem ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase;
-      color: #d6b77a; margin: 0.85rem 0 0.3rem 0.35rem;
+      font: 700 0.64rem ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); margin: 0.8rem 0 0.3rem 0.35rem;
     }
     .pbtn {
-      width: 100%; text-align: left; background: transparent; color: #f7f0e8;
-      border: 1px solid transparent; border-radius: 0.6rem; padding: 0.42rem 0.65rem;
-      font: inherit; font-size: 0.86rem; cursor: pointer; display: block; margin-bottom: 2px;
+      width: 100%; text-align: left; background: transparent; color: var(--text);
+      border: 1px solid transparent; border-radius: 0.6rem; padding: 0.4rem 0.65rem;
+      font: inherit; font-size: 0.85rem; cursor: pointer; display: block; margin-bottom: 2px;
     }
-    .pbtn:hover { background: rgba(232, 200, 204, 0.1); }
-    .pbtn.active { background: #551f36; border-color: #d6b77a; font-weight: 600; }
-    main { padding: 1.25rem 1.5rem 2.5rem; max-width: 1080px; width: 100%; margin: 0 auto; display: grid; gap: 1rem; align-content: start; }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.65rem; border-bottom: 1px solid rgba(214, 183, 122, 0.35); padding-bottom: 0.75rem; }
-    h1 { font-family: Georgia, serif; font-style: italic; font-size: clamp(1.6rem, 3.2vw, 2.3rem); margin: 0; color: #f7f0e8; }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .badge { font: 600 0.72rem ui-monospace, monospace; border: 1px solid #d6b77a; color: #d6b77a; border-radius: 999px; padding: 0.22rem 0.7rem; background: #261613; }
-    .panel { background: #1e1210; border: 1px solid rgba(214, 183, 122, 0.38); border-radius: 1rem; padding: 1rem 1.15rem; }
-    .status { font: 600 0.9rem ui-monospace, monospace; color: #e8c8cc; text-align: center; min-height: 1.4rem; margin-bottom: 0.65rem; }
+    .pbtn:hover { background: var(--hi); }
+    .pbtn.active { background: var(--primary); border-color: var(--accent); font-weight: 600; color: #fff; }
+    main { padding: 1.2rem 1.4rem 3rem; max-width: 1100px; width: 100%; margin: 0 auto; display: grid; gap: 1rem; align-content: start; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.7rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+    h1 { font-family: Georgia, serif; font-style: italic; font-size: clamp(1.55rem, 3vw, 2.25rem); margin: 0; }
+    .badges, .themes { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .badge { font: 600 0.7rem ui-monospace, monospace; border: 1px solid var(--border); color: var(--accent); border-radius: 999px; padding: 0.22rem 0.68rem; background: var(--panel); }
+    .badge.earned { background: var(--primary); color: #fff; border-color: var(--accent); }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem 1.15rem; }
+    .status { font: 600 0.88rem ui-monospace, monospace; color: var(--muted); text-align: center; min-height: 1.4rem; margin-bottom: 0.6rem; }
     .stage3d {
-      position: relative; width: 100%; height: 420px; border-radius: 0.9rem; overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #2f1b18 0%, #110907 100%);
-      border: 1px solid rgba(214, 183, 122, 0.35);
+      position: relative; width: 100%; height: 390px; border-radius: 0.9rem; overflow: hidden;
+      background: var(--stage-bg); border: 1px solid var(--border);
     }
     .stage3d canvas { display: block; width: 100%; height: 100%; cursor: grab; }
-    .stage3d canvas:active { cursor: grabbing; }
     .hint3d {
-      position: absolute; bottom: 0.65rem; left: 50%; transform: translateX(-50%);
-      background: rgba(20, 12, 10, 0.72); border: 1px solid rgba(214, 183, 122, 0.4);
-      color: #f7f0e8; font: 600 0.68rem ui-monospace, monospace; letter-spacing: 0.14em;
-      text-transform: uppercase; padding: 0.25rem 0.75rem; border-radius: 999px; pointer-events: none;
+      position: absolute; bottom: 0.6rem; left: 50%; transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.55); border: 1px solid var(--border);
+      color: var(--text); font: 600 0.65rem ui-monospace, monospace; letter-spacing: 0.14em;
+      text-transform: uppercase; padding: 0.22rem 0.7rem; border-radius: 999px; pointer-events: none;
     }
-    .scrubber { width: 100%; accent-color: #d6b77a; margin: 0.85rem 0 0.55rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; }
-    .controls button {
-      background: #30211e; color: #f7f0e8; border: 1px solid #d6b77a88; border-radius: 999px;
-      padding: 0.42rem 1rem; font: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    .scrubber { width: 100%; accent-color: var(--accent); margin: 0.75rem 0 0.5rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; align-items: center; }
+    button.btn {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.4rem 0.92rem; font: inherit; font-weight: 600; font-size: 0.82rem; cursor: pointer;
     }
-    .controls button.primary { background: #551f36; border-color: #d6b77a; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
-    .game-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+    button.btn.primary { background: var(--primary); color: #fff; border-color: var(--accent); }
+    button.btn.active { background: var(--accent); color: #140c0a; border-color: var(--accent); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.95rem; }
+    h2 { font-family: Georgia, serif; color: var(--accent); margin: 0 0 0.45rem; font-size: 1.12rem; }
+    .code-line { display: block; padding: 0.14rem 0.45rem; border-radius: 0.35rem; font: 0.78rem/1.5 ui-monospace, monospace; white-space: pre; overflow-x: auto; }
+    .code-line.active { background: var(--hi); border-left: 3px solid var(--accent); color: #fff; }
+    .game-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.55rem; margin-top: 0.65rem; }
     .gopt {
-      background: #2b1a16; color: #f7f0e8; border: 1.5px solid rgba(214, 183, 122, 0.5);
-      border-radius: 0.75rem; padding: 0.65rem 0.9rem; font: inherit; font-size: 0.86rem; cursor: pointer; text-align: left;
+      background: var(--bg); color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 0.75rem; padding: 0.6rem 0.85rem; font: inherit; font-size: 0.85rem; cursor: pointer; text-align: left;
     }
-    .gopt:hover { background: #3f2428; }
     .gopt.right { background: #1e4d34; border-color: #62bd87; color: #eafff2; }
     .gopt.wrong { background: #5a1f2d; border-color: #e8a0b0; color: #fff; }
-    .scorebar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
-    h2 { font-family: Georgia, serif; color: #d6b77a; margin: 0 0 0.4rem; font-size: 1.1rem; }
-    pre { margin: 0; background: #120907; color: #f7f0e8; padding: 0.8rem; border-radius: 0.7rem; overflow-x: auto; font-size: 0.8rem; line-height: 1.45; }
-    .counter { font: 600 0.78rem ui-monospace, monospace; color: #c58f9b; }
-    @media (max-width: 820px) {
+    .gtabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.55rem 0 0.65rem; }
+    .timer-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 0.45rem 0; }
+    .timer-fill { height: 100%; width: 100%; background: var(--accent); transition: width 0.25s linear; }
+    .boss-bar { height: 9px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 0.4rem 0 0.55rem; }
+    .boss-fill { height: 100%; width: 100%; background: #e11d48; transition: width 0.25s ease; }
+    .bug-line {
+      display: block; width: 100%; text-align: left; background: var(--stage-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.38rem 0.6rem;
+      font: 0.78rem/1.4 ui-monospace, monospace; cursor: pointer; margin-bottom: 0.3rem;
+    }
+    .bug-line:hover { border-color: var(--accent); background: var(--hi); }
+    .bug-line.right { background: #1e4d34; border-color: #62bd87; color: #eafff2; }
+    .bug-line.wrong { background: #5a1f2d; border-color: #e8a0b0; color: #fff; }
+    .block-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.65rem 0; }
+    .blk {
+      min-width: 56px; padding: 0.55rem 0.75rem; border-radius: 0.65rem; text-align: center;
+      background: var(--primary); color: #fff; border: 1.5px solid var(--accent);
+      font: 700 0.9rem ui-monospace, monospace; cursor: grab; user-select: none;
+    }
+    .blk.selected { outline: 2px solid #fff; transform: translateY(-3px); }
+    .mascot-pill {
+      position: absolute; top: 0.65rem; right: 0.65rem; max-width: 220px;
+      background: rgba(0, 0, 0, 0.62); border: 1px solid var(--border);
+      color: var(--text); font: 600 0.72rem/1.3 system-ui, sans-serif;
+      padding: 0.36rem 0.68rem; border-radius: 0.75rem; pointer-events: none;
+    }
+    textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 0.75rem; padding: 0.65rem; font: inherit; font-size: 0.88rem; margin-top: 0.5rem;
+    }
+    .counter { font: 600 0.78rem ui-monospace, monospace; color: var(--muted); }
+    .scorebar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+    @media (max-width: 860px) {
       body { grid-template-columns: 1fr; }
-      aside { height: auto; position: static; border-right: none; border-bottom: 1px solid rgba(214, 183, 122, 0.35); }
-      .stage3d { height: 340px; }
+      aside { height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .stage3d { height: 320px; }
     }
   </style>
 </head>
-<body>
+<body data-theme="luxury">
   <aside>
     <h2 class="brand">DSA Visualizer 3D</h2>
-    <p class="brand-sub">19 Essential Interview Patterns</p>
+    <p class="brand-sub">19 Patterns · Games · Interview Coach</p>
+    <div class="xp-card">
+      <div class="scorebar">
+        <strong id="lvl-label">Level 1 · Explorer</strong>
+        <span id="xp-label">0 XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+      <div class="badges" id="badge-rack" style="margin-top:0.5rem;"></div>
+    </div>
     <input id="search" type="search" placeholder="Search patterns..." aria-label="Search DSA patterns" />
     <nav id="nav" aria-label="DSA Patterns"></nav>
   </aside>
@@ -101,26 +181,34 @@
         <div class="counter" id="cat-label">CATEGORY</div>
         <h1 id="title">Pattern</h1>
       </div>
-      <div class="badges">
-        <span class="badge" id="time-badge">Time</span>
-        <span class="badge" id="space-badge">Space</span>
-        <span class="badge">Interactive 3D</span>
+      <div class="themes">
+        <button type="button" class="btn active" data-theme-btn="luxury">Luxury</button>
+        <button type="button" class="btn" data-theme-btn="neon">Neon</button>
+        <button type="button" class="btn" data-theme-btn="blueprint">Blueprint</button>
+        <button type="button" class="btn" id="audio-btn" aria-pressed="false">Sound Off</button>
       </div>
+    </div>
+
+    <div class="badges">
+      <span class="badge" id="time-badge">Time</span>
+      <span class="badge" id="space-badge">Space</span>
+      <span class="badge">3D Interactive Stage</span>
     </div>
 
     <section class="panel">
       <div class="status" id="status">Loading 3D Engine…</div>
       <div class="stage3d" id="stage3d">
+        <div class="mascot-pill" id="mascot-msg">Ready! Pick a pattern or game.</div>
         <div class="hint3d">Drag to orbit · Scroll to zoom</div>
       </div>
       <input type="range" id="scrubber" class="scrubber" min="0" max="0" value="0" aria-label="Step scrubber" />
       <div class="controls">
-        <button type="button" id="prev-btn">Prev</button>
-        <button type="button" id="play-btn" class="primary">Play</button>
-        <button type="button" id="next-btn">Next</button>
-        <button type="button" id="reset-btn">Reset</button>
-        <button type="button" id="cam-btn">Reset View</button>
-        <label style="font-size:0.78rem; color:#e8c8cc;">
+        <button type="button" class="btn" id="prev-btn">Prev</button>
+        <button type="button" class="btn primary" id="play-btn">Play</button>
+        <button type="button" class="btn" id="next-btn">Next</button>
+        <button type="button" class="btn" id="reset-btn">Reset</button>
+        <button type="button" class="btn" id="cam-btn">Reset View</button>
+        <label style="font-size:0.78rem; color:var(--muted);">
           Speed <input id="speed" type="range" min="100" max="900" step="50" value="480" style="vertical-align:middle;" />
         </label>
         <span class="counter" id="step-count">Step 1 / 1</span>
@@ -133,26 +221,75 @@
         <p id="idea" style="margin:0; font-size:0.92rem;"></p>
       </section>
       <section class="panel">
-        <h2>Core Pseudocode</h2>
-        <pre id="pseudo"></pre>
+        <h2>Live Synced Pseudocode</h2>
+        <div id="pseudo" style="background:var(--stage-bg); padding:0.65rem; border-radius:0.7rem;"></div>
       </section>
     </div>
 
-    <section class="panel" id="game-panel">
-      <div class="scorebar">
-        <h2 style="margin:0;">Mini-Game Challenge</h2>
-        <div class="badges">
-          <span class="badge" id="game-score">Score: 0</span>
-          <span class="badge" id="game-streak">Streak: 0</span>
+    <div class="grid2">
+      <section class="panel">
+        <div class="scorebar">
+          <h2 style="margin:0;">Playful Game Arcade</h2>
+          <div class="badges">
+            <span class="badge" id="game-score">Score: 0</span>
+            <span class="badge" id="game-streak">Streak: 0</span>
+          </div>
         </div>
-      </div>
-      <p id="game-q" style="margin:0.65rem 0 0; font-size:0.96rem; color:#f7f0e8;"></p>
-      <div class="game-opts" id="game-opts"></div>
-      <div class="controls" style="justify-content:flex-start; margin-top:0.85rem;">
-        <span id="game-msg" class="counter" style="color:#e8c8cc;"></span>
-        <button type="button" id="game-next" class="primary" style="margin-left:auto;">Next Challenge</button>
-      </div>
-    </section>
+        <div class="gtabs">
+          <button type="button" class="btn active" data-gtab="quiz">Quiz &amp; Race</button>
+          <button type="button" class="btn" data-gtab="boss">Boss Fight</button>
+          <button type="button" class="btn" data-gtab="build">Block Builder</button>
+          <label style="font-size:0.76rem; color:var(--muted); margin-left:auto; display:flex; align-items:center; gap:0.3rem;">
+            <input type="checkbox" id="race-toggle" /> 15s Speed Race
+          </label>
+        </div>
+
+        <div id="mode-quiz">
+          <div class="timer-track" id="race-track" style="display:none;"><div class="timer-fill" id="race-fill"></div></div>
+          <p id="game-q" style="margin:0.3rem 0 0; font-size:0.92rem;"></p>
+          <div class="game-opts" id="game-opts"></div>
+          <div class="controls" style="justify-content:flex-start; margin-top:0.75rem;">
+            <span id="game-msg" class="counter"></span>
+            <button type="button" id="game-next" class="btn primary" style="margin-left:auto;">Next Challenge</button>
+          </div>
+        </div>
+
+        <div id="mode-boss" style="display:none;">
+          <div class="scorebar" style="font-size:0.78rem; color:var(--muted);">
+            <strong id="boss-name" style="color:var(--accent);">Buggy Algorithm Boss</strong>
+            <span id="boss-timer">25s left</span>
+          </div>
+          <div class="boss-bar"><div class="boss-fill" id="boss-hp"></div></div>
+          <p id="boss-prompt" style="margin:0 0 0.5rem; font-size:0.86rem;"></p>
+          <div id="boss-lines"></div>
+          <div class="controls" style="justify-content:flex-start; margin-top:0.65rem;">
+            <span id="boss-msg" class="counter"></span>
+            <button type="button" id="boss-next" class="btn primary" style="margin-left:auto;">New Boss</button>
+          </div>
+        </div>
+
+        <div id="mode-build" style="display:none;">
+          <p id="build-prompt" style="margin:0; font-size:0.88rem;">Drag blocks (or tap two blocks to swap) into ascending order.</p>
+          <div class="block-row" id="block-row"></div>
+          <div class="controls" style="justify-content:flex-start; margin-top:0.6rem;">
+            <button type="button" id="build-check" class="btn primary">Check Order</button>
+            <button type="button" id="build-shuffle" class="btn">New Blocks</button>
+            <span id="build-msg" class="counter"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Interview Explanation Coach</h2>
+        <p style="margin:0; font-size:0.84rem; color:var(--muted);">Explain this pattern in 1–2 sentences like you would to an interviewer, then click <strong>Grade Explanation</strong>.</p>
+        <textarea id="coach-input" rows="3" placeholder="e.g. This pattern uses a hash map for O(1) lookup to avoid nested loops, running in O(n) time..."></textarea>
+        <div class="controls" style="justify-content:flex-start; margin-top:0.6rem;">
+          <button type="button" class="btn primary" id="coach-grade">Grade Explanation</button>
+          <button type="button" class="btn" id="coach-hint">Show Hint</button>
+        </div>
+        <p id="coach-out" style="margin:0.6rem 0 0; font-size:0.85rem; color:var(--muted);"></p>
+      </section>
+    </div>
   </main>
 
   <script type="module">
@@ -160,144 +297,228 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { PATTERNS } from './src/patterns/index.js';
 
-    // Colors
-    const GOLD = 0xd6b77a;
-    const BLUSH = 0xe8c8cc;
-    const BURGUNDY = 0x7c2d4d;
-    const GREEN = 0x5eb884;
-    const BROWN = 0x3b2621;
+    const THEME_3D = {
+      luxury: { main: 0xd6b77a, active: 0xe8c8cc, secondary: 0x7c2d4d, found: 0x5eb884, floor: 0x231411, rim: 0xe8c8cc },
+      neon: { main: 0x00e5ff, active: 0xff2ad4, secondary: 0x1e3a8a, found: 0x22c55e, floor: 0x0a1326, rim: 0xff2ad4 },
+      blueprint: { main: 0xffffff, active: 0xa5d7e8, secondary: 0x19376d, found: 0x5eead4, floor: 0x0e2a50, rim: 0xa5d7e8 },
+    };
+    let activeTheme = 'luxury';
 
-    // Three.js Scene Setup
+    // Opt-in Web Audio SFX (off by default)
+    let soundOn = false;
+    let audioCtx = null;
+    function beep(freq = 520, dur = 0.06, vol = 0.06) {
+      if (!soundOn) return;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') void audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur + 0.01);
+    }
+
+    // Progression State (persisted in localStorage)
+    const PROG_KEY = 'dsa-3d-progress-v1';
+    const BADGES = [
+      { id: 'first-win', label: 'First Win', check: (p) => p.wins >= 1 },
+      { id: 'streak-3', label: '3-Streak', check: (p) => p.bestStreak >= 3 },
+      { id: 'boss-slayer', label: 'Bug Slayer', check: (p) => p.bossWins >= 1 },
+      { id: 'builder', label: 'Builder', check: (p) => p.buildWins >= 1 },
+      { id: 'coach', label: 'Clear Speaker', check: (p) => p.coached >= 1 },
+      { id: 'xp-100', label: '100 XP Club', check: (p) => p.xp >= 100 },
+    ];
+    let prog = { xp: 0, wins: 0, streak: 0, bestStreak: 0, coached: 0, bossWins: 0, buildWins: 0 };
+    try { Object.assign(prog, JSON.parse(localStorage.getItem(PROG_KEY) || '{}')); } catch {}
+    function saveProg() {
+      try { localStorage.setItem(PROG_KEY, JSON.stringify(prog)); } catch {}
+      const lvl = Math.floor(prog.xp / 50) + 1;
+      const titles = ['Explorer', 'Apprentice', 'Problem Solver', 'Architect', 'Interview Ready'];
+      document.getElementById('lvl-label').textContent = `Level ${lvl} · ${titles[Math.min(titles.length - 1, lvl - 1)]}`;
+      document.getElementById('xp-label').textContent = `${prog.xp} XP`;
+      document.getElementById('xp-fill').style.width = `${Math.min(100, (prog.xp % 50) * 2)}%`;
+      document.getElementById('game-score').textContent = `Score: ${prog.xp}`;
+      document.getElementById('game-streak').textContent = `Streak: ${prog.streak}`;
+      document.getElementById('badge-rack').innerHTML = BADGES.map((b) =>
+        `<span class="badge ${b.check(prog) ? 'earned' : ''}">${b.check(prog) ? '★ ' : ''}${b.label}</span>`
+      ).join('');
+    }
+
+    // Three.js Setup
     const container = document.getElementById('stage3d');
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.prepend(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
     camera.position.set(0, 5.2, 11.2);
-
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
     controls.target.set(0, 1.4, 0);
     controls.minDistance = 4.5;
     controls.maxDistance = 20;
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
 
-    // Studio Lighting
-    scene.add(new THREE.HemisphereLight(0xfff1dc, 0x2d1a16, 0.9));
-    const key = new THREE.DirectionalLight(0xffe7c2, 2.0);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x241816, 0.95));
+    const key = new THREE.DirectionalLight(0xfff1dc, 2.0);
     key.position.set(6, 11, 7);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
     scene.add(key);
     const rim = new THREE.PointLight(0xe8c8cc, 1.8, 25);
     rim.position.set(-7, 5, -5);
     scene.add(rim);
 
-    // Pedestal floor + subtle gold grid
-    const floor = new THREE.Mesh(
-      new THREE.CylinderGeometry(8.5, 9, 0.35, 64),
-      new THREE.MeshStandardMaterial({ color: 0x231411, roughness: 0.75, metalness: 0.25 }),
-    );
-    floor.position.y = -0.18;
-    floor.receiveShadow = true;
+    const floorMat = new THREE.MeshStandardMaterial({ color: THEME_3D.luxury.floor, roughness: 0.72, metalness: 0.25 });
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9, 0.35, 64), floorMat);
+    floor.position.y = -0.18; floor.receiveShadow = true;
     scene.add(floor);
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(8.55, 0.05, 16, 96),
-      new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.9, roughness: 0.25 }),
-    );
+    const ringMat = new THREE.MeshStandardMaterial({ color: THEME_3D.luxury.main, metalness: 0.85, roughness: 0.25 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(8.55, 0.05, 16, 96), ringMat);
     ring.rotation.x = Math.PI / 2;
     scene.add(ring);
 
     const contentGroup = new THREE.Group();
     scene.add(contentGroup);
 
-    function makeLabelSprite(text, color = '#f7f0e8') {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 96;
+    // Theme-matched 3D companion mascot
+    const mascotGroup = new THREE.Group();
+    mascotGroup.position.set(5.9, 0.9, 2.2);
+    mascotGroup.rotation.y = -0.5;
+    scene.add(mascotGroup);
+    let mascotMood = 'idle';
+    let mascotTimer = 0;
+    function setMascot(mood, msg) {
+      mascotMood = mood;
+      mascotTimer = mood === 'pulse' ? 0.45 : 1.3;
+      if (msg) document.getElementById('mascot-msg').textContent = msg;
+    }
+    function buildMascot(theme) {
+      while (mascotGroup.children.length) {
+        const o = mascotGroup.children[0];
+        mascotGroup.remove(o);
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+      }
+      const th = THEME_3D[theme];
+      const bodyColor = theme === 'luxury' ? 0xf7f0e8 : theme === 'neon' ? 0x16213e : 0xe0f2fe;
+      const accentColor = th.main;
+      const eyeColor = theme === 'luxury' ? 0xd6b77a : theme === 'neon' ? 0x00e5ff : 0x38bdf8;
+      const bodyGeo = theme === 'neon'
+        ? new THREE.BoxGeometry(0.95, 0.95, 0.95)
+        : theme === 'blueprint'
+          ? new THREE.OctahedronGeometry(0.62, 0)
+          : new THREE.SphereGeometry(0.56, 24, 20);
+      const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.35, roughness: 0.32 }));
+      body.castShadow = true;
+      mascotGroup.add(body);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 0.14), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }));
+      visor.position.set(0, 0.08, 0.48);
+      mascotGroup.add(visor);
+      [-0.16, 0.16].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), new THREE.MeshStandardMaterial({ color: eyeColor, emissive: eyeColor, emissiveIntensity: 0.9 }));
+        eye.position.set(ex, 0.08, 0.56);
+        mascotGroup.add(eye);
+      });
+      if (theme === 'luxury') {
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.38, 20), new THREE.MeshStandardMaterial({ color: 0x551f36, roughness: 0.4 }));
+        hat.position.set(0, 0.72, 0);
+        mascotGroup.add(hat);
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 24), new THREE.MeshStandardMaterial({ color: accentColor, metalness: 0.85, roughness: 0.2 }));
+        brim.position.set(0, 0.54, 0);
+        mascotGroup.add(brim);
+        const bow = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.1), new THREE.MeshStandardMaterial({ color: 0x551f36, roughness: 0.45 }));
+        bow.position.set(0, -0.45, 0.38);
+        mascotGroup.add(bow);
+      } else if (theme === 'neon') {
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 8), new THREE.MeshStandardMaterial({ color: accentColor }));
+        ant.position.set(0, 0.68, 0);
+        mascotGroup.add(ant);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), new THREE.MeshStandardMaterial({ color: 0xff2ad4, emissive: 0xff2ad4, emissiveIntensity: 0.95 }));
+        orb.position.set(0, 0.92, 0);
+        mascotGroup.add(orb);
+        const hover = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.05, 10, 32), new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.65 }));
+        hover.rotation.x = Math.PI / 2; hover.position.y = -0.62;
+        mascotGroup.add(hover);
+      } else {
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.04, 10, 36), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xa5d7e8, emissiveIntensity: 0.45 }));
+        halo.rotation.x = Math.PI / 2.6; halo.position.y = 0.05;
+        mascotGroup.add(halo);
+      }
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.82, 0.25, 24), new THREE.MeshStandardMaterial({ color: th.secondary, metalness: 0.5, roughness: 0.35 }));
+      ped.position.y = -0.78;
+      mascotGroup.add(ped);
+    }
+    buildMascot(activeTheme);
+
+    function makeLabel(text, color = '#f7f0e8') {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 96;
       const ctx = c.getContext('2d');
-      ctx.font = 'bold 42px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = color;
-      ctx.fillText(String(text), 128, 48);
+      ctx.font = 'bold 42px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = color; ctx.fillText(String(text), 128, 48);
       const tex = new THREE.CanvasTexture(c);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-      const sp = new THREE.Sprite(mat);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
       sp.scale.set(1.35, 0.5, 1);
       return sp;
     }
 
     function clearGroup() {
       while (contentGroup.children.length) {
-        const obj = contentGroup.children[0];
-        contentGroup.remove(obj);
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) {
-          if (obj.material.map) obj.material.map.dispose();
-          obj.material.dispose();
-        }
+        const o = contentGroup.children[0];
+        contentGroup.remove(o);
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
       }
     }
 
     function render3DFrame(pattern, step) {
       clearGroup();
-      const mode = pattern.meta.mode;
+      const th = THEME_3D[activeTheme];
+      floorMat.color.setHex(th.floor);
+      ringMat.color.setHex(th.main);
+      rim.color.setHex(th.rim);
 
-      if (mode === 'graph') {
+      if (pattern.meta.mode === 'graph') {
         const nodes = step.nodes || [];
         const n = nodes.length;
         const radius = Math.max(2.6, n * 0.55);
         const pos = {};
         nodes.forEach((id, i) => {
-          const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-          const x = Math.cos(angle) * radius;
-          const z = Math.sin(angle) * radius;
+          const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const x = Math.cos(a) * radius, z = Math.sin(a) * radius;
           pos[id] = new THREE.Vector3(x, 1.5, z);
           const isCur = id === step.current;
           const isVis = step.visited?.includes(id);
           const mesh = new THREE.Mesh(
             new THREE.SphereGeometry(isCur ? 0.68 : 0.55, 32, 24),
-            new THREE.MeshStandardMaterial({
-              color: isCur ? GOLD : isVis ? BURGUNDY : BROWN,
-              emissive: isCur ? 0x6b4e16 : isVis ? 0x2b0b1a : 0x000000,
-              metalness: isCur ? 0.7 : 0.25,
-              roughness: 0.25,
-            }),
+            new THREE.MeshStandardMaterial({ color: isCur ? th.main : isVis ? th.secondary : 0x3b2621, emissive: isCur ? th.main : 0x000000, emissiveIntensity: isCur ? 0.35 : 0, metalness: 0.45, roughness: 0.25 }),
           );
-          mesh.position.copy(pos[id]);
-          mesh.castShadow = true;
+          mesh.position.copy(pos[id]); mesh.castShadow = true;
           contentGroup.add(mesh);
-
-          const sp = makeLabelSprite(id, isCur ? '#fffaf0' : '#f7f0e8');
-          sp.position.set(x, isCur ? 2.65 : 2.45, z);
+          const sp = makeLabel(id); sp.position.set(x, isCur ? 2.65 : 2.45, z);
           contentGroup.add(sp);
         });
-        // Connect sequential edges cleanly
         for (let i = 0; i < n; i++) {
-          const a = pos[nodes[i]];
-          const b = pos[nodes[(i + 1) % n]];
-          const pts = [a, b];
-          const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
-          contentGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xd6b77a })));
-          if (i + 2 < n) {
-            const c = pos[nodes[i + 2]];
-            contentGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, c]), new THREE.LineBasicMaterial({ color: 0x8c425a })));
-          }
+          const a = pos[nodes[i]], b = pos[nodes[(i + 1) % n]];
+          contentGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: th.main })));
+          if (i + 2 < n) contentGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, pos[nodes[i + 2]]]), new THREE.LineBasicMaterial({ color: th.active })));
         }
         return;
       }
 
       const vals = step.values || [];
-      const count = vals.length;
-      const gap = count > 8 ? 1.0 : 1.28;
-      const startX = -((count - 1) * gap) / 2;
-
-      if (mode === 'bars') {
+      const gap = vals.length > 8 ? 1.0 : 1.28;
+      const startX = -((vals.length - 1) * gap) / 2;
+      if (pattern.meta.mode === 'bars') {
         const nums = vals.map(Number);
         const maxVal = Math.max(10, ...nums);
         nums.forEach((v, i) => {
@@ -307,222 +528,392 @@
           const isDim = step.lo !== undefined && (i < step.lo || i > step.hi);
           const mesh = new THREE.Mesh(
             new THREE.BoxGeometry(0.82, h, 0.82),
-            new THREE.MeshStandardMaterial({
-              color: isFound ? GREEN : isAct ? BLUSH : GOLD,
-              metalness: isFound || isAct ? 0.35 : 0.65,
-              roughness: 0.25,
-              transparent: isDim,
-              opacity: isDim ? 0.25 : 1,
-            }),
+            new THREE.MeshStandardMaterial({ color: isFound ? th.found : isAct ? th.active : th.main, metalness: 0.5, roughness: 0.25, transparent: isDim, opacity: isDim ? 0.22 : 1 }),
           );
-          mesh.position.set(startX + i * gap, h / 2, 0);
-          mesh.castShadow = !isDim;
+          mesh.position.set(startX + i * gap, h / 2, 0); mesh.castShadow = !isDim;
           contentGroup.add(mesh);
-
-          const sp = makeLabelSprite(v);
-          sp.position.set(startX + i * gap, h + 0.45, 0);
+          const sp = makeLabel(v); sp.position.set(startX + i * gap, h + 0.45, 0);
           contentGroup.add(sp);
         });
         return;
       }
 
-      // 3D floating cubes for array / pointer / window / stack / DP / interval patterns
       vals.forEach((v, i) => {
         const isFound = step.found?.includes(i);
         const isAct = step.active?.includes(i);
         const y = isFound ? 1.75 : isAct ? 1.5 : 0.75;
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(0.96, 0.96, 0.96),
-          new THREE.MeshStandardMaterial({
-            color: isFound ? GREEN : isAct ? BLUSH : BURGUNDY,
-            emissive: isFound ? 0x163825 : isAct ? 0x452831 : 0x18090d,
-            metalness: 0.35,
-            roughness: 0.3,
-          }),
+          new THREE.MeshStandardMaterial({ color: isFound ? th.found : isAct ? th.active : th.secondary, emissive: isAct ? th.active : 0x000000, emissiveIntensity: isAct ? 0.22 : 0, metalness: 0.35, roughness: 0.3 }),
         );
-        mesh.position.set(startX + i * gap, y, 0);
-        mesh.castShadow = true;
+        mesh.position.set(startX + i * gap, y, 0); mesh.castShadow = true;
         contentGroup.add(mesh);
-
-        const sp = makeLabelSprite(v, isAct || isFound ? '#fff' : '#f7f0e8');
-        sp.position.set(startX + i * gap, y + 0.85, 0);
+        const sp = makeLabel(v); sp.position.set(startX + i * gap, y + 0.85, 0);
         contentGroup.add(sp);
-
-        const idxSp = makeLabelSprite('#' + i, '#d6b77a');
-        idxSp.scale.set(0.75, 0.28, 1);
-        idxSp.position.set(startX + i * gap, 0.12, 0.72);
+        const idxSp = makeLabel('#' + i, '#d6b77a'); idxSp.scale.set(0.75, 0.28, 1); idxSp.position.set(startX + i * gap, 0.12, 0.72);
         contentGroup.add(idxSp);
       });
     }
 
     function resize() {
       const w = container.clientWidth || 640;
-      const h = container.clientHeight || 420;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      const h = container.clientHeight || 390;
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
     }
     window.addEventListener('resize', resize);
     resize();
+    (function loop() {
+      requestAnimationFrame(loop);
+      const t = performance.now() * 0.001;
+      contentGroup.rotation.y = Math.sin(t * 0.25) * 0.06;
+      if (mascotTimer > 0) {
+        mascotTimer -= 0.016;
+        if (mascotMood === 'cheer') {
+          mascotGroup.position.y = 0.95 + Math.abs(Math.sin(t * 10)) * 0.75;
+          mascotGroup.rotation.y = -0.5 + t * 8;
+        } else if (mascotMood === 'oops') {
+          mascotGroup.position.y = 0.85;
+          mascotGroup.rotation.z = Math.sin(t * 28) * 0.22;
+        } else {
+          mascotGroup.position.y = 0.9 + Math.sin(t * 12) * 0.14;
+        }
+        if (mascotTimer <= 0) { mascotMood = 'idle'; mascotGroup.rotation.z = 0; }
+      } else {
+        mascotGroup.position.y = 0.92 + Math.sin(t * 2.1) * 0.13;
+        mascotGroup.rotation.y = -0.5 + Math.sin(t * 0.9) * 0.18;
+      }
+      controls.update(); renderer.render(scene, camera);
+    })();
 
-    function animate() {
-      requestAnimationFrame(animate);
-      contentGroup.rotation.y = Math.sin(performance.now() * 0.00025) * 0.06;
-      controls.update();
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    // App UI wiring
+    // UI + Pattern Sync
     const nav = document.getElementById('nav');
     const search = document.getElementById('search');
     const status = document.getElementById('status');
     const scrubber = document.getElementById('scrubber');
     const stepCount = document.getElementById('step-count');
     const playBtn = document.getElementById('play-btn');
+    const pseudoEl = document.getElementById('pseudo');
+    let current = PATTERNS[0], steps = [], idx = 0, timer = null, round = 0;
 
-    let current = PATTERNS[0];
-    let steps = [];
-    let idx = 0;
-    let timer = null;
+    function stop() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = 'Play'; }
 
-    function stop() {
-      if (timer) { clearInterval(timer); timer = null; }
-      playBtn.textContent = 'Play';
+    function renderPseudo(lines, stepIdx) {
+      const activeLine = lines.length ? stepIdx % lines.length : -1;
+      pseudoEl.innerHTML = lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active' : ''}">${line.replace(/</g, '&lt;')}</span>`
+      ).join('');
     }
 
     function renderNav(filter = '') {
       const q = filter.trim().toLowerCase();
       const groups = new Map();
       PATTERNS.filter((p) => !q || p.meta.name.toLowerCase().includes(q) || p.meta.category.toLowerCase().includes(q))
-        .forEach((p) => {
-          if (!groups.has(p.meta.category)) groups.set(p.meta.category, []);
-          groups.get(p.meta.category).push(p);
-        });
+        .forEach((p) => { if (!groups.has(p.meta.category)) groups.set(p.meta.category, []); groups.get(p.meta.category).push(p); });
       nav.innerHTML = '';
       for (const [cat, list] of groups.entries()) {
-        const h = document.createElement('div');
-        h.className = 'cat';
-        h.textContent = cat;
-        nav.appendChild(h);
+        const h = document.createElement('div'); h.className = 'cat'; h.textContent = cat; nav.appendChild(h);
         for (const p of list) {
           const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'pbtn' + (p.meta.id === current.meta.id ? ' active' : '');
-          b.textContent = p.meta.name;
-          b.onclick = () => selectPattern(p);
-          nav.appendChild(b);
+          b.type = 'button'; b.className = 'pbtn' + (p.meta.id === current.meta.id ? ' active' : '');
+          b.textContent = p.meta.name; b.onclick = () => selectPattern(p); nav.appendChild(b);
         }
       }
     }
 
+    function updateFrame(silent = false) {
+      const s = steps[idx];
+      scrubber.value = String(idx);
+      stepCount.textContent = `Step ${idx + 1} / ${steps.length}`;
+      status.textContent = s.note || '';
+      renderPseudo(current.meta.pseudo.split('\n'), idx);
+      render3DFrame(current, s);
+      if (!silent) {
+        setMascot('pulse');
+        beep(s.found?.length ? 784 : 420 + (idx % 5) * 35, 0.055, 0.045);
+      }
+    }
+
     function selectPattern(p) {
-      stop();
-      current = p;
-      steps = p.run();
-      idx = 0;
+      stop(); current = p; steps = p.run(); idx = 0;
       document.getElementById('cat-label').textContent = p.meta.category;
       document.getElementById('title').textContent = p.meta.name;
       document.getElementById('time-badge').textContent = 'Time: ' + p.meta.time;
       document.getElementById('space-badge').textContent = 'Space: ' + p.meta.space;
       document.getElementById('idea').textContent = p.meta.idea;
-      document.getElementById('pseudo').textContent = p.meta.pseudo;
+      document.getElementById('coach-out').textContent = '';
       scrubber.max = String(Math.max(0, steps.length - 1));
       renderNav(search.value);
-      updateFrame();
+      updateFrame(true);
+      setMascot('idle', `Viewing ${p.meta.name}! Try Boss Fight or Quiz.`);
       renderGame();
+      if (document.getElementById('mode-boss').style.display !== 'none') startBoss();
+      if (document.getElementById('mode-build').style.display !== 'none') renderBuilder();
     }
 
-    function updateFrame() {
-      const s = steps[idx];
-      scrubber.value = String(idx);
-      stepCount.textContent = `Step ${idx + 1} / ${steps.length}`;
-      status.textContent = s.note || '';
-      render3DFrame(current, s);
-    }
-
-    // Mini-Game Engine (works for all 19 patterns!)
-    let score = 0;
-    let streak = 0;
-    let round = 0;
-    const gameQ = document.getElementById('game-q');
-    const gameOpts = document.getElementById('game-opts');
-    const gameMsg = document.getElementById('game-msg');
-    const gameScore = document.getElementById('game-score');
-    const gameStreak = document.getElementById('game-streak');
-
-    function shuffle(arr) {
-      return [...arr].sort(() => Math.random() - 0.5);
-    }
-
-    function buildQuestion() {
-      const p = current;
-      const mode = round % 3;
-      round += 1;
-      if (mode === 0 && steps.length >= 2) {
-        const pick = Math.min(steps.length - 2, Math.floor(Math.random() * (steps.length - 1)));
-        const correct = steps[pick + 1].note;
-        const pool = [...new Set(steps.map((s) => s.note).filter((n) => n !== correct))].slice(0, 3);
-        while (pool.length < 3) pool.push('Return immediately (no change)');
-        return {
-          q: `Next-Step Prediction (${p.meta.name}): Right after "${steps[pick].note}", what happens next?`,
-          options: shuffle([correct, ...pool]),
-          answer: correct,
-        };
-      }
-      if (mode === 1) {
-        const correct = p.meta.time;
-        const allTimes = [...new Set(PATTERNS.map((x) => x.meta.time).filter((t) => t !== correct))];
-        return {
-          q: `Big-O Sprint: What is the typical time complexity of ${p.meta.name}?`,
-          options: shuffle([correct, ...shuffle(allTimes).slice(0, 3)]),
-          answer: correct,
-        };
-      }
-      const correct = p.meta.name;
-      const others = shuffle(PATTERNS.filter((x) => x.meta.id !== p.meta.id).map((x) => x.meta.name)).slice(0, 3);
-      return {
-        q: `Pattern Match: "${p.meta.idea}" — which pattern is this?`,
-        options: shuffle([correct, ...others]),
-        answer: correct,
-      };
+    // Mini-Game Arcade: Quiz & Race, Boss Fight, Block Builder
+    const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
+    let raceInterval = null, raceLeft = 15;
+    function stopRace() { if (raceInterval) { clearInterval(raceInterval); raceInterval = null; } }
+    function startRace(onExpire) {
+      stopRace();
+      const on = document.getElementById('race-toggle').checked;
+      document.getElementById('race-track').style.display = on ? 'block' : 'none';
+      if (!on) return;
+      raceLeft = 15;
+      document.getElementById('race-fill').style.width = '100%';
+      raceInterval = setInterval(() => {
+        raceLeft -= 1;
+        document.getElementById('race-fill').style.width = `${Math.max(0, (raceLeft / 15) * 100)}%`;
+        if (raceLeft <= 0) { stopRace(); onExpire(); }
+      }, 1000);
     }
 
     function renderGame() {
-      const item = buildQuestion();
-      gameQ.textContent = item.q;
-      gameMsg.textContent = 'Pick the best answer above!';
-      gameOpts.innerHTML = '';
+      const p = current, mode = round++ % 3;
+      let q, options, answer;
+      if (mode === 0 && steps.length >= 2) {
+        const pick = Math.min(steps.length - 2, Math.floor(Math.random() * (steps.length - 1)));
+        answer = steps[pick + 1].note;
+        const pool = [...new Set(steps.map((s) => s.note).filter((n) => n !== answer))].slice(0, 3);
+        while (pool.length < 3) pool.push('No change');
+        q = `Next-Step (${p.meta.name}): Right after "${steps[pick].note}", what happens next?`;
+        options = shuffle([answer, ...pool]);
+      } else if (mode === 1) {
+        answer = p.meta.time;
+        const all = [...new Set(PATTERNS.map((x) => x.meta.time).filter((t) => t !== answer))];
+        q = `Big-O Sprint: Time complexity of ${p.meta.name}?`;
+        options = shuffle([answer, ...shuffle(all).slice(0, 3)]);
+      } else {
+        answer = p.meta.name;
+        const others = shuffle(PATTERNS.filter((x) => x.meta.id !== p.meta.id).map((x) => x.meta.name)).slice(0, 3);
+        q = `Pattern Match: "${p.meta.idea}" — which pattern?`;
+        options = shuffle([answer, ...others]);
+      }
+      document.getElementById('game-q').textContent = q;
+      const raceOn = document.getElementById('race-toggle').checked;
+      document.getElementById('game-msg').textContent = raceOn ? 'Race active! +20 XP if fast' : 'Pick an answer to earn +10 XP';
+      const el = document.getElementById('game-opts'); el.innerHTML = '';
       let locked = false;
-      item.options.forEach((opt) => {
+      startRace(() => {
+        if (locked) return; locked = true; prog.streak = 0; saveProg();
+        document.getElementById('game-msg').textContent = `Time's up! Answer: ${answer}`;
+        setMascot('oops', 'Time ran out! Try again.');
+        [...el.children].forEach((c) => { if (c.textContent === answer) c.classList.add('right'); });
+        beep(200, 0.2, 0.08);
+      });
+      options.forEach((opt) => {
         const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'gopt';
-        b.textContent = opt;
+        b.type = 'button'; b.className = 'gopt'; b.textContent = opt;
         b.onclick = () => {
-          if (locked) return;
-          locked = true;
-          const ok = opt === item.answer;
+          if (locked) return; locked = true; stopRace();
+          const ok = opt === answer;
           b.classList.add(ok ? 'right' : 'wrong');
           if (ok) {
-            score += 10;
-            streak += 1;
-            gameMsg.textContent = 'Spot on! +10 pts';
+            const gain = document.getElementById('race-toggle').checked ? 20 : 10;
+            prog.xp += gain; prog.wins += 1; prog.streak += 1; prog.bestStreak = Math.max(prog.bestStreak, prog.streak);
+            document.getElementById('game-msg').textContent = `Correct! +${gain} XP`;
+            setMascot('cheer', `Nice! +${gain} XP (${prog.streak} streak)`);
+            beep(880, 0.14, 0.08);
           } else {
-            streak = 0;
-            gameMsg.textContent = `Not quite — Answer: ${item.answer}`;
-            [...gameOpts.children].forEach((c) => {
-              if (c.textContent === item.answer) c.classList.add('right');
-            });
+            prog.streak = 0;
+            document.getElementById('game-msg').textContent = `Answer: ${answer}`;
+            setMascot('oops', 'Close! Check the highlighted answer.');
+            [...el.children].forEach((c) => { if (c.textContent === answer) c.classList.add('right'); });
+            beep(220, 0.15, 0.07);
           }
-          gameScore.textContent = `Score: ${score}`;
-          gameStreak.textContent = `Streak: ${streak}`;
+          saveProg();
         };
-        gameOpts.appendChild(b);
+        el.appendChild(b);
       });
     }
 
-    document.getElementById('game-next').onclick = renderGame;
+    // Boss Fight (Debug the failing line before time runs out!)
+    const BOSS_SNIPPETS = [
+      {
+        name: 'Infinite Binary Search Boss',
+        prompt: 'Click the BUGGY line that causes an infinite loop when target is missing:',
+        lines: ['let lo = 0, hi = arr.length - 1;', 'while (lo < hi) {', '  const mid = (lo + hi) >> 1;', '  if (arr[mid] === target) return mid;', '  if (arr[mid] < target) lo = mid; else hi = mid - 1;', '}'],
+        bug: 4,
+        fix: 'Use lo = mid + 1 so the search window strictly shrinks!',
+      },
+      {
+        name: 'Sliding Window Overflow Boss',
+        prompt: 'Click the BUGGY line that forgets to shrink the window:',
+        lines: ['let left = 0, sum = 0, best = 0;', 'for (let right = 0; right < arr.length; right++) {', '  sum += arr[right];', '  if (sum > limit) right += 1;', '  best = Math.max(best, right - left + 1);', '}'],
+        bug: 3,
+        fix: 'Subtract arr[left] and increment left inside a while loop!',
+      },
+      {
+        name: 'Cycle-Trap DFS Boss',
+        prompt: 'Click the BUGGY line that causes stack overflow on cyclic graphs:',
+        lines: ['function dfs(node, seen = new Set()) {', '  if (!node) return;', '  visit(node);', '  for (const next of graph[node]) {', '    dfs(next, seen);', '  }', '}'],
+        bug: 4,
+        fix: 'Check if (!seen.has(next)) and add it before recursing!',
+      },
+      {
+        name: 'Off-By-One DP Boss',
+        prompt: 'Click the BUGGY line that reads out of bounds:',
+        lines: ['const dp = Array(n + 1).fill(0);', 'dp[1] = 1;', 'for (let i = 2; i <= n + 1; i++) {', '  dp[i] = dp[i - 1] + dp[i - 2];', '}', 'return dp[n];'],
+        bug: 2,
+        fix: 'Loop condition should be i <= n, not i <= n + 1!',
+      },
+    ];
+    let bossInterval = null, bossLeft = 25, bossDone = false;
+    function stopBoss() { if (bossInterval) { clearInterval(bossInterval); bossInterval = null; } }
+    function startBoss() {
+      stopBoss(); bossDone = false; bossLeft = 25;
+      const b = BOSS_SNIPPETS[Math.floor(Math.random() * BOSS_SNIPPETS.length)];
+      document.getElementById('boss-name').textContent = b.name;
+      document.getElementById('boss-prompt').textContent = b.prompt;
+      document.getElementById('boss-hp').style.width = '100%';
+      document.getElementById('boss-timer').textContent = '25s left';
+      document.getElementById('boss-msg').textContent = 'Spot the bug to deal 100 damage!';
+      const box = document.getElementById('boss-lines'); box.innerHTML = '';
+      bossInterval = setInterval(() => {
+        bossLeft -= 1;
+        document.getElementById('boss-timer').textContent = `${bossLeft}s left`;
+        if (bossLeft <= 0) {
+          stopBoss(); bossDone = true;
+          document.getElementById('boss-msg').textContent = `Boss escaped! Bug: ${b.fix}`;
+          setMascot('oops', 'Boss escaped! Try New Boss.');
+        }
+      }, 1000);
+      b.lines.forEach((line, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'bug-line'; btn.textContent = `${i + 1}: ${line}`;
+        btn.onclick = () => {
+          if (bossDone) return;
+          if (i === b.bug) {
+            bossDone = true; stopBoss();
+            btn.classList.add('right');
+            document.getElementById('boss-hp').style.width = '0%';
+            prog.xp += 30; prog.bossWins += 1; prog.wins += 1; saveProg();
+            document.getElementById('boss-msg').textContent = `BOSS DEFEATED! +30 XP · ${b.fix}`;
+            setMascot('cheer', 'BOOM! Bug squashed! +30 XP');
+            beep(988, 0.2, 0.09);
+          } else {
+            btn.classList.add('wrong');
+            bossLeft = Math.max(1, bossLeft - 4);
+            document.getElementById('boss-msg').textContent = 'Wrong line (-4s)! Try again.';
+            setMascot('oops', 'Not that line! Look closer.');
+            beep(190, 0.14, 0.07);
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    // Block Builder (Drag & Drop or Click-to-Swap)
+    let buildArr = [], selectedIdx = null, dragIdx = null;
+    function renderBuilder() {
+      const nums = Array.from({ length: 6 }, () => Math.floor(Math.random() * 45) + 5);
+      buildArr = shuffle([...new Set(nums)]);
+      while (buildArr.length < 5) buildArr.push(Math.floor(Math.random() * 50) + 1);
+      selectedIdx = null;
+      document.getElementById('build-msg').textContent = 'Arrange from smallest to largest (+25 XP)';
+      drawBlocks();
+    }
+    function drawBlocks() {
+      const row = document.getElementById('block-row'); row.innerHTML = '';
+      buildArr.forEach((val, i) => {
+        const el = document.createElement('div');
+        el.className = 'blk' + (selectedIdx === i ? ' selected' : '');
+        el.textContent = String(val);
+        el.draggable = true;
+        el.ondragstart = () => { dragIdx = i; };
+        el.ondragover = (e) => e.preventDefault();
+        el.ondrop = () => {
+          if (dragIdx === null || dragIdx === i) return;
+          [buildArr[dragIdx], buildArr[i]] = [buildArr[i], buildArr[dragIdx]];
+          dragIdx = null; beep(480, 0.04, 0.04); drawBlocks();
+        };
+        el.onclick = () => {
+          if (selectedIdx === null) { selectedIdx = i; }
+          else if (selectedIdx === i) { selectedIdx = null; }
+          else {
+            [buildArr[selectedIdx], buildArr[i]] = [buildArr[i], buildArr[selectedIdx]];
+            selectedIdx = null; beep(480, 0.04, 0.04);
+          }
+          drawBlocks();
+        };
+        row.appendChild(el);
+      });
+    }
+    document.getElementById('build-shuffle').onclick = renderBuilder;
+    document.getElementById('build-check').onclick = () => {
+      const sorted = [...buildArr].sort((a, b) => a - b);
+      const ok = buildArr.every((v, i) => v === sorted[i]);
+      if (ok) {
+        prog.xp += 25; prog.buildWins += 1; prog.wins += 1; saveProg();
+        document.getElementById('build-msg').textContent = 'Perfect order! +25 XP!';
+        setMascot('cheer', 'Sorted cleanly! +25 XP');
+        beep(880, 0.16, 0.08);
+      } else {
+        document.getElementById('build-msg').textContent = 'Not quite sorted yet — keep swapping!';
+        setMascot('oops', 'Almost! Check adjacent values.');
+        beep(220, 0.14, 0.06);
+      }
+    };
+
+    // Game mode tabs
+    document.querySelectorAll('[data-gtab]').forEach((btn) => {
+      btn.onclick = () => {
+        const tab = btn.dataset.gtab;
+        document.querySelectorAll('[data-gtab]').forEach((x) => x.classList.toggle('active', x === btn));
+        document.getElementById('mode-quiz').style.display = tab === 'quiz' ? 'block' : 'none';
+        document.getElementById('mode-boss').style.display = tab === 'boss' ? 'block' : 'none';
+        document.getElementById('mode-build').style.display = tab === 'build' ? 'block' : 'none';
+        stopRace(); stopBoss();
+        if (tab === 'quiz') renderGame();
+        if (tab === 'boss') startBoss();
+        if (tab === 'build') renderBuilder();
+      };
+    });
+    document.getElementById('race-toggle').onchange = () => renderGame();
+    document.getElementById('boss-next').onclick = startBoss;
+
+    // Interview Explanation Coach (client-side keyword & rubric scorer)
+    document.getElementById('coach-hint').onclick = () => {
+      document.getElementById('coach-out').textContent = `Hint: Mention the core trick ("${current.meta.idea}") plus time (${current.meta.time}) and space (${current.meta.space}).`;
+    };
+    document.getElementById('coach-grade').onclick = () => {
+      const txt = document.getElementById('coach-input').value.toLowerCase();
+      if (txt.trim().length < 10) {
+        document.getElementById('coach-out').textContent = 'Write at least one full sentence explaining how and why this pattern works.';
+        return;
+      }
+      const words = current.meta.idea.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter((w) => w.length > 4);
+      const hitConcept = words.some((w) => txt.includes(w));
+      const hitComplexity = txt.includes('o(') || txt.includes('time') || txt.includes('space') || txt.includes('log');
+      const hitUseCase = txt.includes('array') || txt.includes('graph') || txt.includes('stack') || txt.includes('queue') || txt.includes('map') || txt.includes('heap') || txt.includes('table') || txt.includes('window') || txt.includes('pointer') || txt.includes('sorted') || txt.includes('interval') || txt.includes('subset');
+      const score = [hitConcept, hitComplexity, hitUseCase].filter(Boolean).length;
+      if (score >= 2) {
+        prog.xp += 15; prog.coached += 1; saveProg(); beep(660, 0.12, 0.07);
+        setMascot('cheer', 'Clear explanation! +15 XP');
+      } else {
+        setMascot('oops', 'Add complexity or the data structure!');
+      }
+      document.getElementById('coach-out').textContent =
+        `Score: ${score}/3 · Concept: ${hitConcept ? '✓' : 'missing'} · Complexity: ${hitComplexity ? '✓' : 'mention O(...)'} · Data Structure/Use Case: ${hitUseCase ? '✓' : 'name the DS'}.${score >= 2 ? ' (+15 XP!)' : ''}`;
+    };
+
+    // Theme + Audio controls
+    document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+      b.onclick = () => {
+        activeTheme = b.dataset.themeBtn;
+        document.body.dataset.theme = activeTheme;
+        document.querySelectorAll('[data-theme-btn]').forEach((x) => x.classList.toggle('active', x === b));
+        buildMascot(activeTheme);
+        setMascot('cheer', `${b.textContent} theme active!`);
+        updateFrame(true);
+      };
+    });
+    document.getElementById('audio-btn').onclick = (e) => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? 'Sound On' : 'Sound Off';
+      e.currentTarget.setAttribute('aria-pressed', String(soundOn));
+      if (soundOn) beep(660, 0.08, 0.06);
+    };
 
     search.oninput = () => renderNav(search.value);
     scrubber.oninput = () => { stop(); idx = Number(scrubber.value); updateFrame(); };
@@ -530,18 +921,18 @@
     document.getElementById('next-btn').onclick = () => { stop(); idx = Math.min(steps.length - 1, idx + 1); updateFrame(); };
     document.getElementById('reset-btn').onclick = () => { stop(); idx = 0; updateFrame(); };
     document.getElementById('cam-btn').onclick = () => { camera.position.set(0, 5.2, 11.2); controls.target.set(0, 1.4, 0); };
+    document.getElementById('game-next').onclick = renderGame;
     playBtn.onclick = () => {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
       playBtn.textContent = 'Pause';
-      const delay = Math.max(90, 1000 - Number(document.getElementById('speed').value));
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }
-        idx += 1;
-        updateFrame();
-      }, delay);
+        idx += 1; updateFrame();
+      }, Math.max(90, 1000 - Number(document.getElementById('speed').value)));
     };
 
+    saveProg();
     selectPattern(PATTERNS[0]);
   </script>
 </body>
