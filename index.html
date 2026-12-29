@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#551f36" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <title>DSA Visualizer 3D — 19 Interview Patterns, Games &amp; Coach</title>
   <script type="importmap">
     {
@@ -90,6 +92,18 @@
     .badge.earned { background: var(--primary); color: #fff; border-color: var(--accent); }
     .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem 1.15rem; }
     .status { font: 600 0.88rem ui-monospace, monospace; color: var(--muted); text-align: center; min-height: 1.4rem; margin-bottom: 0.6rem; }
+    .stage2d {
+      display: none; min-height: 220px; padding: 1.25rem 0.75rem; border-radius: 0.9rem;
+      background: var(--stage-bg); border: 1px solid var(--border);
+      align-items: flex-end; justify-content: center; gap: 0.55rem; flex-wrap: wrap;
+    }
+    .bar2d {
+      min-width: 44px; border-radius: 0.45rem 0.45rem 0 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end; padding: 0.35rem; font: 700 0.8rem ui-monospace, monospace;
+      color: #fff; background: var(--secondary, var(--primary)); border: 1px solid var(--accent);
+    }
+    .bar2d.active { background: var(--primary); box-shadow: 0 0 0 2px var(--accent); }
+    .bar2d.found { background: #1e4d34; border-color: #62bd87; }
     .stage3d {
       position: relative; width: 100%; height: 390px; border-radius: 0.9rem; overflow: hidden;
       background: var(--stage-bg); border: 1px solid var(--border);
@@ -152,10 +166,30 @@
     }
     .counter { font: 600 0.78rem ui-monospace, monospace; color: var(--muted); }
     .scorebar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+    .lb-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.35rem; font-size: 0.84rem; }
+    .lb-item { display: flex; justify-content: space-between; padding: 0.35rem 0.65rem; border-radius: 0.55rem; background: var(--bg); border: 1px solid var(--border); }
+    .due-dot { color: #f59e0b; font-weight: 700; margin-left: 0.25rem; }
+    @media print {
+      aside, .themes, .controls, .scrubber, .gtabs, #stage3d, .hint3d, .mascot-pill, #audio-btn { display: none !important; }
+      body { display: block; background: #fff; color: #111; }
+      .panel { border: 1px solid #ccc; background: #fff; color: #111; break-inside: avoid; }
+    }
     @media (max-width: 860px) {
       body { grid-template-columns: 1fr; }
       aside { height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
-      .stage3d { height: 320px; }
+      .stage2d {
+      display: none; min-height: 220px; padding: 1.25rem 0.75rem; border-radius: 0.9rem;
+      background: var(--stage-bg); border: 1px solid var(--border);
+      align-items: flex-end; justify-content: center; gap: 0.55rem; flex-wrap: wrap;
+    }
+    .bar2d {
+      min-width: 44px; border-radius: 0.45rem 0.45rem 0 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end; padding: 0.35rem; font: 700 0.8rem ui-monospace, monospace;
+      color: #fff; background: var(--secondary, var(--primary)); border: 1px solid var(--accent);
+    }
+    .bar2d.active { background: var(--primary); box-shadow: 0 0 0 2px var(--accent); }
+    .bar2d.found { background: #1e4d34; border-color: #62bd87; }
+    .stage3d { height: 320px; }
     }
   </style>
 </head>
@@ -185,6 +219,7 @@
         <button type="button" class="btn active" data-theme-btn="luxury">Luxury</button>
         <button type="button" class="btn" data-theme-btn="neon">Neon</button>
         <button type="button" class="btn" data-theme-btn="blueprint">Blueprint</button>
+        <button type="button" class="btn" id="view-toggle" aria-pressed="false">2D Mode</button>
         <button type="button" class="btn" id="audio-btn" aria-pressed="false">Sound Off</button>
       </div>
     </div>
@@ -201,6 +236,7 @@
         <div class="mascot-pill" id="mascot-msg">Ready! Pick a pattern or game.</div>
         <div class="hint3d">Drag to orbit · Scroll to zoom</div>
       </div>
+      <div class="stage2d" id="stage2d" role="img" aria-label="2D algorithm visualization"></div>
       <input type="range" id="scrubber" class="scrubber" min="0" max="0" value="0" aria-label="Step scrubber" />
       <div class="controls">
         <button type="button" class="btn" id="prev-btn">Prev</button>
@@ -290,6 +326,43 @@
         <p id="coach-out" style="margin:0.6rem 0 0; font-size:0.85rem; color:var(--muted);"></p>
       </section>
     </div>
+
+    <div class="grid2">
+      <section class="panel">
+        <div class="scorebar">
+          <h2 style="margin:0;">Spaced Repetition &amp; Study Notes</h2>
+          <span class="badge" id="due-badge">Due: 0</span>
+        </div>
+        <p style="margin:0.35rem 0 0; font-size:0.82rem; color:var(--muted);" id="sr-status">Rate how well you know this pattern to schedule your next review.</p>
+        <div class="controls" style="justify-content:flex-start; margin-top:0.55rem;">
+          <button type="button" class="btn" data-sr="1">Again (Today)</button>
+          <button type="button" class="btn" data-sr="3">Good (3 days)</button>
+          <button type="button" class="btn primary" data-sr="7">Easy (7 days)</button>
+        </div>
+        <textarea id="pattern-note" rows="3" placeholder="Save your own interview notes, edge cases, or traps for this pattern..."></textarea>
+        <div class="controls" style="justify-content:flex-start; margin-top:0.55rem;">
+          <button type="button" class="btn primary" id="save-note">Save Note</button>
+          <button type="button" class="btn" id="export-md">Export Notes (.md)</button>
+          <button type="button" class="btn" id="export-pdf">Print / PDF</button>
+        </div>
+        <p id="note-msg" class="counter" style="margin:0.45rem 0 0;"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Clean Code Rubric &amp; Local Leaderboard</h2>
+        <textarea id="code-check-input" rows="3" placeholder="Paste your JS/Python/Java solution to check naming, clarity &amp; edge-case hygiene..."></textarea>
+        <div class="controls" style="justify-content:flex-start; margin-top:0.55rem;">
+          <button type="button" class="btn primary" id="code-grade">Check Clean Code</button>
+          <button type="button" class="btn" id="copy-pseudo">Copy Pseudocode</button>
+        </div>
+        <p id="code-grade-out" style="margin:0.5rem 0 0.7rem; font-size:0.83rem; color:var(--muted);"></p>
+        <div class="scorebar" style="border-top:1px solid var(--border); padding-top:0.6rem;">
+          <strong style="font-size:0.84rem; color:var(--accent);">Your Top Local Runs</strong>
+          <button type="button" class="btn" id="save-run" style="padding:0.25rem 0.65rem; font-size:0.74rem;">Log Score</button>
+        </div>
+        <ul class="lb-list" id="lb-list"></ul>
+      </section>
+    </div>
   </main>
 
   <script type="module">
@@ -352,22 +425,52 @@
       ).join('');
     }
 
-    // Three.js Setup
+    let view2D = false;
+    function render2DFrame(pattern, step) {
+      const box = document.getElementById('stage2d');
+      const items = pattern.meta.mode === 'graph' ? (step.nodes || []) : (step.values || []);
+      const maxNum = pattern.meta.mode === 'bars' ? Math.max(10, ...items.map(Number)) : 1;
+      box.innerHTML = items.map((v, i) => {
+        const isFound = pattern.meta.mode === 'graph' ? v === step.current : step.found?.includes(i);
+        const isAct = pattern.meta.mode === 'graph' ? step.visited?.includes(v) : step.active?.includes(i);
+        const h = pattern.meta.mode === 'bars' ? Math.max(46, Math.round((Number(v) / maxNum) * 180)) : 74;
+        return `<div class="bar2d ${isFound ? 'found' : isAct ? 'active' : ''}" style="height:${h}px"><span>${v}</span></div>`;
+      }).join('');
+    }
+    const viewBtn = document.getElementById('view-toggle');
+    function applyViewMode() {
+      document.getElementById('stage3d').style.display = view2D ? 'none' : 'block';
+      document.getElementById('stage2d').style.display = view2D ? 'flex' : 'none';
+      viewBtn.textContent = view2D ? '3D Mode' : '2D Mode';
+      viewBtn.setAttribute('aria-pressed', String(view2D));
+      if (!view2D) resize();
+    }
+    viewBtn.onclick = () => { view2D = !view2D; applyViewMode(); updateFrame(true); };
+
+    // Three.js Setup (with automatic 2D fallback if WebGL is unavailable)
     const container = document.getElementById('stage3d');
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    container.prepend(renderer.domElement);
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      container.prepend(renderer.domElement);
+    } catch {
+      view2D = true;
+      applyViewMode();
+    }
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
     camera.position.set(0, 5.2, 11.2);
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 1.4, 0);
-    controls.minDistance = 4.5;
-    controls.maxDistance = 20;
-    controls.maxPolarAngle = Math.PI / 2 - 0.05;
+    const controls = renderer ? new OrbitControls(camera, renderer.domElement) : null;
+    if (controls) {
+      controls.enableDamping = true;
+      controls.target.set(0, 1.4, 0);
+      controls.minDistance = 4.5;
+      controls.maxDistance = 20;
+      controls.maxPolarAngle = Math.PI / 2 - 0.05;
+    }
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0x241816, 0.95));
     const key = new THREE.DirectionalLight(0xfff1dc, 2.0);
@@ -556,6 +659,7 @@
     }
 
     function resize() {
+      if (!renderer) return;
       const w = container.clientWidth || 640;
       const h = container.clientHeight || 390;
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
@@ -564,6 +668,7 @@
     resize();
     (function loop() {
       requestAnimationFrame(loop);
+      if (!renderer || view2D) return;
       const t = performance.now() * 0.001;
       contentGroup.rotation.y = Math.sin(t * 0.25) * 0.06;
       if (mascotTimer > 0) {
@@ -615,7 +720,9 @@
         for (const p of list) {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'pbtn' + (p.meta.id === current.meta.id ? ' active' : '');
-          b.textContent = p.meta.name; b.onclick = () => selectPattern(p); nav.appendChild(b);
+          const due = isPatternDue(p.meta.id);
+          b.innerHTML = p.meta.name + (due ? '<span class="due-dot" title="Due for review">●</span>' : '');
+          b.onclick = () => selectPattern(p); nav.appendChild(b);
         }
       }
     }
@@ -626,7 +733,8 @@
       stepCount.textContent = `Step ${idx + 1} / ${steps.length}`;
       status.textContent = s.note || '';
       renderPseudo(current.meta.pseudo.split('\n'), idx);
-      render3DFrame(current, s);
+      render2DFrame(current, s);
+      if (renderer && !view2D) render3DFrame(current, s);
       if (!silent) {
         setMascot('pulse');
         beep(s.found?.length ? 784 : 420 + (idx % 5) * 35, 0.055, 0.045);
@@ -644,6 +752,7 @@
       scrubber.max = String(Math.max(0, steps.length - 1));
       renderNav(search.value);
       updateFrame(true);
+      loadStudyState();
       setMascot('idle', `Viewing ${p.meta.name}! Try Boss Fight or Quiz.`);
       renderGame();
       if (document.getElementById('mode-boss').style.display !== 'none') startBoss();
@@ -931,6 +1040,114 @@
         idx += 1; updateFrame();
       }, Math.max(90, 1000 - Number(document.getElementById('speed').value)));
     };
+
+    // Spaced Repetition, Notes, Study Guide Export, Clean Code Rubric & Local Leaderboard
+    const SR_KEY = 'dsa-3d-sr-v1';
+    const NOTES_KEY = 'dsa-3d-notes-v1';
+    const LB_KEY = 'dsa-3d-lb-v1';
+    let srMap = {}, notesMap = {}, lbRuns = [];
+    try { srMap = JSON.parse(localStorage.getItem(SR_KEY) || '{}'); } catch {}
+    try { notesMap = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}'); } catch {}
+    try { lbRuns = JSON.parse(localStorage.getItem(LB_KEY) || '[]'); } catch {}
+
+    function isPatternDue(id) {
+      const rec = srMap[id];
+      return !rec || rec.nextDue <= Date.now();
+    }
+    function updateDueBadge() {
+      const count = PATTERNS.filter((p) => isPatternDue(p.meta.id)).length;
+      document.getElementById('due-badge').textContent = `Due: ${count}`;
+    }
+    function loadStudyState() {
+      const rec = srMap[current.meta.id];
+      document.getElementById('sr-status').textContent = rec
+        ? `Next review: ${new Date(rec.nextDue).toLocaleDateString()} (last rated ${rec.days}d)`
+        : 'Not scheduled yet — pick how confident you feel below.';
+      document.getElementById('pattern-note').value = notesMap[current.meta.id] || '';
+      document.getElementById('note-msg').textContent = '';
+      updateDueBadge();
+    }
+    document.querySelectorAll('[data-sr]').forEach((btn) => {
+      btn.onclick = () => {
+        const days = Number(btn.dataset.sr);
+        srMap[current.meta.id] = { days, nextDue: Date.now() + days * 86400000 };
+        try { localStorage.setItem(SR_KEY, JSON.stringify(srMap)); } catch {}
+        renderNav(search.value);
+        loadStudyState();
+        document.getElementById('note-msg').textContent = `Scheduled for review in ${days} day(s).`;
+        setMascot('pulse', `Got it! Scheduled in ${days}d.`);
+      };
+    });
+    document.getElementById('save-note').onclick = () => {
+      notesMap[current.meta.id] = document.getElementById('pattern-note').value.trim();
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(notesMap)); } catch {}
+      document.getElementById('note-msg').textContent = 'Note saved locally.';
+    };
+    document.getElementById('export-md').onclick = () => {
+      const lines = ['# DSA Visualizer 3D — Study Guide', `Total XP: ${prog.xp}`, ''];
+      PATTERNS.forEach((p) => {
+        lines.push(`## ${p.meta.name} (${p.meta.category})`);
+        lines.push(`- **Time:** ${p.meta.time} | **Space:** ${p.meta.space}`);
+        lines.push(`- **Idea:** ${p.meta.idea}`);
+        if (notesMap[p.meta.id]) lines.push(`- **My Notes:** ${notesMap[p.meta.id]}`);
+        lines.push('');
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'DSA_3D_Study_Guide.md';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      document.getElementById('note-msg').textContent = 'Downloaded DSA_3D_Study_Guide.md';
+    };
+    document.getElementById('export-pdf').onclick = () => window.print();
+
+    document.getElementById('copy-pseudo').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(current.meta.pseudo);
+        document.getElementById('code-grade-out').textContent = 'Copied pseudocode — paste into any IDE!';
+      } catch {
+        document.getElementById('code-grade-out').textContent = 'Select and copy the pseudocode panel above.';
+      }
+    };
+    document.getElementById('code-grade').onclick = () => {
+      const src = document.getElementById('code-check-input').value.trim();
+      if (src.length < 15) {
+        document.getElementById('code-grade-out').textContent = 'Paste a short function or snippet first.';
+        return;
+      }
+      const hasDescriptive = /\b[a-zA-Z_][a-zA-Z0-9_]{3,}\b/.test(src);
+      const hasGuard = /if\s*\(|return\b/.test(src);
+      const hasNoMagic = !/\bvar\s+/.test(src);
+      const hasComment = /\/\/|#/.test(src);
+      const score = [hasDescriptive, hasGuard, hasNoMagic, hasComment].filter(Boolean).length;
+      document.getElementById('code-grade-out').textContent =
+        `Clean Code Rubric: ${score}/4 · Naming: ${hasDescriptive ? '✓' : 'use clearer names'} · Early Guard/Return: ${hasGuard ? '✓' : 'add edge check'} · Modern Decl: ${hasNoMagic ? '✓' : 'avoid var'} · Comments: ${hasComment ? '✓' : 'add brief why-comment'}`;
+    };
+
+    function renderLeaderboard() {
+      const list = document.getElementById('lb-list');
+      if (!lbRuns.length) {
+        list.innerHTML = '<li class="lb-item"><span>No runs logged yet</span><span>Click Log Score</span></li>';
+        return;
+      }
+      list.innerHTML = lbRuns.slice(0, 5).map((r, i) =>
+        `<li class="lb-item"><span>#${i + 1} · ${r.pattern}</span><strong>${r.xp} XP · ${r.streak} streak</strong></li>`
+      ).join('');
+    }
+    document.getElementById('save-run').onclick = () => {
+      lbRuns.push({ pattern: current.meta.name, xp: prog.xp, streak: prog.bestStreak, ts: Date.now() });
+      lbRuns.sort((a, b) => b.xp - a.xp);
+      lbRuns = lbRuns.slice(0, 8);
+      try { localStorage.setItem(LB_KEY, JSON.stringify(lbRuns)); } catch {}
+      renderLeaderboard();
+      setMascot('cheer', 'High score saved to your leaderboard!');
+    };
+    renderLeaderboard();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     saveProg();
     selectPattern(PATTERNS[0]);

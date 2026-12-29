@@ -1,0 +1,10 @@
+{
+  "name": "DSA Visualizer 3D",
+  "short_name": "DSA 3D",
+  "description": "19 interactive 3D interview patterns with games, spaced repetition, and study guides.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#140c0a",
+  "theme_color": "#551f36",
+  "icons": []
+}
